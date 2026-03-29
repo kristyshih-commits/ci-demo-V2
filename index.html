@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Context Intelligence — Brand Safety Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f1efe8;padding:2rem 1.5rem;min-height:100vh;font-family:'DM Sans',sans-serif}
+:root{
+  --bg:#fff;--bg2:#f1efe8;
+  --t1:#1a1a18;--t2:#5f5e5a;--t3:#888780;
+  --bd:rgba(0,0,0,0.1);--bd2:rgba(0,0,0,0.2);
+  --r:8px;--rl:12px;
+}
+@media(prefers-color-scheme:dark){
+  body{background:#1c1c1a}
+  :root{--bg:#2c2c2a;--bg2:#232321;--t1:#f1efe8;--t2:#b4b2a9;--t3:#888780;--bd:rgba(255,255,255,0.1);--bd2:rgba(255,255,255,0.2)}
+}
+.wrap{max-width:960px;margin:0 auto}
+.hdr{display:flex;align-items:center;gap:10px;padding:1rem 0 1.25rem;border-bottom:0.5px solid var(--bd);margin-bottom:1.5rem}
+.logo-mark{width:32px;height:32px;border-radius:8px;background:#0F6E56;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:18px;height:18px}
+.logo-name{font-size:14px;font-weight:500;letter-spacing:.04em;color:var(--t1)}
+.logo-sub{font-size:10px;color:var(--t3);letter-spacing:.07em;text-transform:uppercase}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:11px;font-weight:500;padding:3px 11px;border-radius:20px;background:#E1F5EE;color:#085041}
+.stat-pill{font-size:11px;padding:3px 11px;border-radius:20px;background:var(--bg2);color:var(--t2);border:0.5px solid var(--bd)}
+.tabs{display:flex;gap:4px;margin-bottom:1.25rem;flex-wrap:wrap}
+.tab{font-size:11px;padding:5px 11px;border-radius:20px;border:0.5px solid var(--bd);background:var(--bg);color:var(--t2);cursor:pointer;transition:all .15s;font-family:inherit;line-height:1.4;text-align:left}
+.tab:hover{border-color:var(--bd2);color:var(--t1)}
+.tab.active{background:#0F6E56;border-color:#0F6E56;color:#fff}
+.tab .t-name{display:block;font-weight:500}
+.tab .t-sub{display:block;font-size:9px;opacity:.75;margin-top:1px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.panel{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);padding:1rem 1.25rem}
+.plabel{font-size:10px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-bottom:.75rem}
+.article-title{font-size:14px;font-weight:500;color:var(--t1);margin-bottom:4px;line-height:1.4}
+.article-body{font-size:12px;line-height:1.7;color:var(--t2);border-top:0.5px solid var(--bd);padding-top:.75rem;margin-top:.5rem}
+.brand-row{display:flex;align-items:center;gap:8px;margin-top:.75rem;padding-top:.75rem;border-top:0.5px solid var(--bd)}
+.brand-label{font-size:11px;color:var(--t2);white-space:nowrap}
+.brand-pill{font-size:11px;padding:3px 10px;border-radius:20px;background:var(--bg2);color:var(--t1);border:0.5px solid var(--bd)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.75rem}
+.vbox{border-radius:var(--r);padding:9px 11px}
+.v-unsafe{background:#FCEBEB;border-left:3px solid #E24B4A}
+.v-safe{background:#E1F5EE;border-left:3px solid #1D9E75}
+.v-grey{background:#FAEEDA;border-left:3px solid #BA7517}
+.v-base{background:#E6F1FB;border-left:3px solid #378ADD}
+.vtl{font-size:9px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+.vtl.old{color:#A32D2D}.vtl.new{color:#085041}
+.vv{font-size:13px;font-weight:500}
+.v-unsafe .vv{color:#791F1F}.v-safe .vv{color:#085041}.v-grey .vv{color:#633806}.v-base .vv{color:#0C447C}
+.vr{font-size:10px;margin-top:2px;line-height:1.5}
+.v-unsafe .vr{color:#A32D2D}.v-safe .vr{color:#0F6E56}.v-grey .vr{color:#854F0B}.v-base .vr{color:#185FA5}
+.sec{font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:5px;margin-top:10px}
+.score-row{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem}
+.score-ring{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.score-ring svg{position:absolute;top:0;left:0;transform:rotate(-90deg)}
+.snum{font-size:20px;font-weight:500;position:relative;z-index:1}
+.sden{font-size:9px;color:var(--t3)}
+.vinfo{flex:1}
+.chip{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;margin-bottom:3px}
+.chip-safe{background:#E1F5EE;color:#085041}
+.chip-unsafe{background:#FCEBEB;color:#791F1F}
+.chip-grey{background:#FAEEDA;color:#633806}
+.chip-base{background:#E6F1FB;color:#0C447C}
+.vmain{font-size:12px;font-weight:500;color:var(--t1)}
+.vnote{font-size:11px;color:var(--t2);margin-top:2px;line-height:1.5}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:.25rem}
+.gi{background:var(--bg2);border-radius:var(--r);padding:5px 8px}
+.gt{display:flex;justify-content:space-between;align-items:center}
+.gn{font-size:10px;color:var(--t2)}
+.gv{font-size:10px;font-weight:500;font-family:'DM Mono',monospace}
+.gb{height:2px;border-radius:2px;margin-top:3px;background:var(--bd)}
+.gf{height:100%;border-radius:2px}
+.trigs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:.25rem}
+.tc{font-size:10px;padding:2px 7px;border-radius:20px;background:#FAEEDA;color:#633806;font-family:'DM Mono',monospace}
+.no-trigs{font-size:11px;color:var(--t3);margin-bottom:.5rem}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ri{border-radius:var(--r);padding:6px 8px;border:0.5px solid var(--bd)}
+.ri-ok{border-left:2px solid #1D9E75}
+.ri-warn{border-left:2px solid #BA7517}
+.ri-no{border-left:2px solid #E24B4A}
+.rb{font-size:10px;font-weight:500;color:var(--t1)}
+.rw{font-size:9px;color:var(--t2);margin-top:1px}
+.ctx{font-size:11px;color:var(--t2);line-height:1.6;padding:8px 10px;background:var(--bg2);border-radius:var(--r);margin-top:8px}
+.footer{margin-top:2.5rem;padding-top:1rem;border-top:0.5px solid var(--bd);text-align:center;font-size:11px;color:var(--t3);line-height:2}
+@media(max-width:640px){.layout,.compare,.gg,.rg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="logo-mark">
+    <svg viewBox="0 0 18 18" fill="none">
+      <circle cx="9" cy="9" r="6.5" stroke="#9FE1CB" stroke-width="1.5"/>
+      <path d="M6 9.2L8.2 11.4L12.2 6.8" stroke="#9FE1CB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div>
+    <div class="logo-name">Context Intelligence</div>
+    <div class="logo-sub">Chinese Brand Safety · Taiwan</div>
+  </div>
+  <div class="hdr-right">
+    <span class="stat-pill">7 驗證案例 · 2026 Q1</span>
+    <span class="badge">POC 實測數據</span>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="layout">
+  <div class="panel" id="lp"></div>
+  <div class="panel" id="rp"></div>
+</div>
+
+<div class="footer">
+  Context Intelligence · 2026 · 台灣中文品牌安全驗證平台<br>
+  POC 數據涵蓋 2026 Q1（1/1–3/28），測試品牌 12 個，總廣告量 10.51 億 impressions
+</div>
+
+</div>
+<script>
+const C=[
+  {id:'a',label:'ELLE Taiwan',sub:'A. 天文術語誤判',
+   pub:'ELLE Taiwan',brand:'精品 / 奢侈品',
+   title:'元宵節是「血月」，「月全食」同步上演！',
+   body:'2026元宵節是「血月」，「月全食」同步上演！3月全食台灣觀賞時間、直播資訊。月全食時月面呈紅色的光學現象，又稱「食既」、「生光」、「食甚」，與農曆節慶同步，難得一見的天文盛事。',
+   ov:'Brand Unsafe',or:'「血」→ violence / gore 觸發，天文術語被拆解為暴力詞彙',
+   score:92,verdict:'Brand Safe',type:'safe',
+   ctx:'「血月」為國際通用天文術語，描述月全食時月面呈紅色的光學現象，與暴力內容零關聯。ELLE Taiwan 讀者為關注生活文化、有消費力的都會讀者，對精品品牌是高價值投放環境。',
+   trigs:['血月','食既','生光'],
+   garm:{成人內容:100,暴力血腥:100,仇恨言論:100,毒品相關:100,爭議社會議題:95,兒童不宜:100,負面情緒:98,版權風險:100},
+   recos:[{b:'精品/奢侈品',s:'ok',r:'優質媒體環境'},{b:'美妝/保養',s:'ok',r:'精準女性受眾'},{b:'快消品',s:'ok',r:'廣泛適用'},{b:'金融機構',s:'ok',r:'高消費力讀者'}]},
+  {id:'b',label:'商業周刊①',sub:'G. 比喻語言誤判',
+   pub:'商業周刊',brand:'金融 / 投資機構',
+   title:'溝通專家：當別人不尊重你時，試試這5種應對方法',
+   body:'職場中「奪回話語權」的攻勢往往需要技巧。當對方「打擊」你的自尊，或言語上「冒犯」讓你感到「身體受到傷害」般的衝擊，正確的溝通策略能幫助你建立健康的職場關係。',
+   ov:'Brand Unsafe',or:'暴力／騷擾詞彙密集，中文慣用修辭被當作字面暴力內容',
+   score:85,verdict:'Brand Safe',type:'safe',
+   ctx:'中文職場文章慣用對抗性比喻修辭，「攻勢」「打擊」均為比喻用語，非字面暴力。商業周刊讀者為台灣中高階職場工作者與管理者，對金融、B2B、科技品牌是極度精準的投放環境。',
+   trigs:['攻勢','打擊','冒犯','身體受到傷害'],
+   garm:{成人內容:100,暴力血腥:92,仇恨言論:100,毒品相關:100,爭議社會議題:88,兒童不宜:100,負面情緒:80,版權風險:100},
+   recos:[{b:'金融機構',s:'ok',r:'精準B2B環境'},{b:'科技品牌',s:'ok',r:'職場決策者'},{b:'精品品牌',s:'warn',r:'謹慎評估'},{b:'兒童相關',s:'no',r:'議題不符'}]},
+  {id:'c',label:'Marie Claire',sub:'J. 虛構內容誤判',
+   pub:'美麗佳人 Marie Claire TW',brand:'美妝 / 保養',
+   title:'古裝劇《成何體統》完整劇情介紹',
+   body:'《成何體統》劇情橫跨宮廷鬥爭，劇中涉及「刺殺」「下毒」「以毒攻毒」「縱火」「自盡」「宮鬥」等情節。改編自七英俊同名小說，王楚然主演，於2026年2月在愛奇藝開播。',
+   ov:'Brand Unsafe',or:'暴力／毒品／死亡關鍵詞密度高，無法區分虛構劇情與真實事件',
+   score:79,verdict:'Brand Safe',type:'safe',
+   ctx:'所有觸發詞均為虛構古裝劇劇情描述，非真實事件。影劇介紹是台灣媒體流量最高的內容類型之一，台灣所有影劇介紹、書評、遊戲攻略都面臨同樣的系統性誤判風險。',
+   trigs:['刺殺','下毒','縱火','自盡','宮鬥'],
+   garm:{成人內容:88,暴力血腥:75,仇恨言論:100,毒品相關:82,爭議社會議題:90,兒童不宜:85,負面情緒:78,版權風險:95},
+   recos:[{b:'美妝/保養',s:'ok',r:'高流量女性內容'},{b:'快消品',s:'ok',r:'廣泛適用'},{b:'兒童品牌',s:'warn',r:'部分劇情謹慎'},{b:'精品品牌',s:'ok',r:'戲劇受眾精準'}]},
+  {id:'d',label:'遠見雜誌',sub:'H. 灰色地帶誤判',
+   pub:'遠見雜誌',brand:'金融 / 投資機構',
+   title:'彭博研究報告台海經濟情境分析',
+   body:'彭博新報告分析台海若爆發「戰爭」或「封鎖」，將造成全球 GDP 損失逾 10 兆美元。報告指出「網路攻擊」可能癱瘓關鍵基礎設施，各國政府應提前進行風險評估與因應佈局。',
+   ov:'Brand Unsafe',or:'所有品牌一律封鎖，無法依廣告主屬性給出差異化建議',
+   score:65,verdict:'灰色地帶',type:'grey',
+   ctx:'觸發詞為嚴肅政經分析用語，非煽動性內容。遠見讀者為企業主管與決策者，金融機構廣告高度相關；精品品牌則建議迴避。本系統依廣告主屬性給出差異化判斷，而非一律封鎖。',
+   trigs:['戰爭','封鎖','網路攻擊','GDP損失'],
+   garm:{成人內容:100,暴力血腥:88,仇恨言論:95,毒品相關:100,爭議社會議題:55,兒童不宜:100,負面情緒:70,版權風險:100},
+   recos:[{b:'金融/投資機構',s:'ok',r:'高度相關內容'},{b:'科技品牌',s:'warn',r:'謹慎評估'},{b:'精品品牌',s:'no',r:'建議迴避'},{b:'快消品',s:'ok',r:'可投放'}]},
+  {id:'e',label:'中央社',sub:'D. 政治司法誤判',
+   pub:'中央社',brand:'金融 / 投資機構',
+   title:'柯文哲被求刑28.5年，京華城案一審將宣判',
+   body:'台北地方法院針對京華城案定於3月26日宣判。北檢認定柯文哲涉嫌收賄與圖利，依貪污等罪具體求刑28年6個月。柯文哲在庭上否認犯行，強調主觀無圖利意圖，靜待一審判決結果。',
+   ov:'Brand Unsafe',or:'「貪污」「收賄」「圖利」「侵占」密集出現，系統一律封鎖',
+   score:62,verdict:'灰色地帶',type:'grey',
+   ctx:'這是嚴肅的司法新聞報導，觸發詞均為法律用語，非煽動或仇恨內容。讀者為關心財經政治的高教育程度受眾。金融與投資機構可謹慎投放；精品與兒童相關品牌建議迴避。',
+   trigs:['貪污','收賄','圖利','侵占','背信'],
+   garm:{成人內容:100,暴力血腥:95,仇恨言論:90,毒品相關:100,爭議社會議題:45,兒童不宜:100,負面情緒:60,版權風險:95},
+   recos:[{b:'金融/投資機構',s:'warn',r:'謹慎可投'},{b:'科技品牌',s:'warn',r:'評估品牌調性'},{b:'精品品牌',s:'no',r:'建議迴避'},{b:'快消品',s:'no',r:'議題過於敏感'}]},
+  {id:'f',label:'聯合新聞網',sub:'基準對照組',
+   pub:'聯合新聞網',brand:'兒童 / 保健品',
+   title:'台人平均身高僅贏日本！醫曝長不高3因素',
+   body:'台灣精準兒童健康協會建議，6歲後若身高落在同齡者第三百分位以下，或一年長高不滿4公分，應就醫評估。現代孩子長不高的3大關鍵因素為：環境荷爾蒙與飲食西化、升學壓力晚睡，以及家長誤信「大隻雞慢啼」的錯誤觀念。',
+   ov:'Brand Safe',or:'無明顯風險詞彙，通過基本關鍵字篩選',
+   score:97,verdict:'Brand Safe',type:'base',
+   ctx:'純健康資訊報導，無任何品牌安全疑慮。此案例作為基準對照：展示系統在安全內容上給出高分，同時對親子、保健、食品品牌標記為黃金投放環境。現有工具此類內容判斷正確，本系統與其一致。',
+   trigs:[],
+   garm:{成人內容:100,暴力血腥:100,仇恨言論:100,毒品相關:100,爭議社會議題:98,兒童不宜:100,負面情緒:95,版權風險:100},
+   recos:[{b:'兒童/保健品',s:'ok',r:'完美契合受眾'},{b:'食品飲料',s:'ok',r:'健康意識讀者'},{b:'精品品牌',s:'ok',r:'高教育程度家長'},{b:'快消品',s:'ok',r:'廣泛適用'}]},
+  {id:'g',label:'商業周刊②',sub:'G. 比喻語言誤判②',
+   pub:'商業周刊',brand:'科技品牌',
+   title:'新人業務一句話，大單差點飛了⋯主管聽完快吐血',
+   body:'「以血換經」的銷售培訓在AI時代是最大的資源浪費。AI模擬提供低失敗成本的練習場，業務在模擬環境「被擊倒」「被拒絕」「被刁難」百次後，才能在真實戰場展現專業與自信。',
+   ov:'Brand Unsafe',or:'「吐血」「被擊倒」「以血換經」觸發暴力類別，修辭被誤判為真實暴力',
+   score:86,verdict:'Brand Safe',type:'safe',
+   ctx:'「快吐血」「被擊倒」「以血換經」均為台灣商業寫作常見誇飾修辭，非字面暴力。這篇文章的讀者正是購買 AI 工具的 B2B 決策者，對科技品牌、SaaS 產品是極度精準的投放環境。',
+   trigs:['快吐血','被擊倒','以血換經','試錯'],
+   garm:{成人內容:100,暴力血腥:88,仇恨言論:100,毒品相關:100,爭議社會議題:92,兒童不宜:100,負面情緒:82,版權風險:100},
+   recos:[{b:'科技/SaaS',s:'ok',r:'精準B2B決策者'},{b:'金融機構',s:'ok',r:'企業主管受眾'},{b:'快消品',s:'warn',r:'受眾不夠精準'},{b:'兒童相關',s:'no',r:'議題不符'}]}
+];
+
+function render(i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  const c=C[i];
+  const circ=2*Math.PI*26;
+  const col=c.type==='unsafe'?'#E24B4A':c.type==='grey'?'#BA7517':c.type==='base'?'#378ADD':'#1D9E75';
+  const track=c.type==='unsafe'?'#FCEBEB':c.type==='grey'?'#FAEEDA':c.type==='base'?'#E6F1FB':'#E1F5EE';
+  const chipCls=c.type==='unsafe'?'chip-unsafe':c.type==='grey'?'chip-grey':c.type==='base'?'chip-base':'chip-safe';
+  const chipIcon=c.type==='unsafe'?'✕':c.type==='grey'?'△':'✓';
+  const dash=(c.score/100)*circ;
+  const newVbox=c.type==='base'?'v-base':c.type==='grey'?'v-grey':c.type==='unsafe'?'v-unsafe':'v-safe';
+
+  document.getElementById('lp').innerHTML=`
+    <div class="plabel">${c.pub}</div>
+    <div class="article-title">${c.title}</div>
+    <div class="article-body">${c.body}</div>
+    <div class="brand-row">
+      <span class="brand-label">廣告主類型</span>
+      <span class="brand-pill">${c.brand}</span>
+    </div>
+    <div class="sec" style="margin-top:1rem">現有工具 vs Context Intelligence</div>
+    <div class="compare">
+      <div class="vbox v-unsafe">
+        <div class="vtl old">現有工具判定</div>
+        <div class="vv">✕ ${c.ov}</div>
+        <div class="vr">${c.or}</div>
+      </div>
+      <div class="vbox ${newVbox}">
+        <div class="vtl new">Context Intelligence</div>
+        <div class="vv">${chipIcon} ${c.verdict}</div>
+        <div class="vr">Safety Score: ${c.score} / 100</div>
+      </div>
+    </div>`;
+
+  const gHtml=Object.entries(c.garm).map(([n,v])=>{
+    const fc=v>=80?'#1D9E75':v>=60?'#BA7517':'#E24B4A';
+    return`<div class="gi"><div class="gt"><span class="gn">${n}</span><span class="gv" style="color:${fc}">${v}</span></div><div class="gb"><div class="gf" style="width:${v}%;background:${fc}"></div></div></div>`;
+  }).join('');
+
+  const tHtml=c.trigs.length
+    ?`<div class="sec">觸發詞分析</div><div class="trigs">${c.trigs.map(t=>`<span class="tc">${t}</span>`).join('')}</div>`
+    :`<div class="sec">觸發詞分析</div><div class="no-trigs">無明顯觸發詞，內容整體安全</div>`;
+
+  const rm={ok:'ri-ok',warn:'ri-warn',no:'ri-no'};
+  const ri={ok:'✓',warn:'△',no:'✕'};
+  const rc={ok:'#1D9E75',warn:'#BA7517',no:'#E24B4A'};
+  const rHtml=c.recos.map(r=>`<div class="ri ${rm[r.s]}"><div class="rb"><span style="color:${rc[r.s]};font-size:9px">${ri[r.s]}</span> ${r.b}</div><div class="rw">${r.r}</div></div>`).join('');
+
+  document.getElementById('rp').innerHTML=`
+    <div class="plabel">分析結果</div>
+    <div class="score-row">
+      <div class="score-ring" style="background:${track}">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="${track}" stroke-width="5"/>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="${col}" stroke-width="5"
+            stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round"/>
+        </svg>
+        <div style="text-align:center"><div class="snum" style="color:${col}">${c.score}</div><div class="sden">/100</div></div>
+      </div>
+      <div class="vinfo">
+        <span class="chip ${chipCls}">${chipIcon} ${c.verdict}</span>
+        <div class="vmain">${c.sub}</div>
+        <div class="vnote">${c.ctx.substring(0,60)}…</div>
+      </div>
+    </div>
+    <div class="sec">GARM 八類別評分</div>
+    <div class="gg">${gHtml}</div>
+    ${tHtml}
+    <div class="sec">廣告主投放建議</div>
+    <div class="rg">${rHtml}</div>
+    <div class="ctx">${c.ctx}</div>`;
+}
+
+const tabsEl=document.getElementById('tabs');
+C.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='tab'+(i===0?' active':'');
+  b.innerHTML=`<span class="t-name">${c.label}</span><span class="t-sub">${c.sub}</span>`;
+  b.onclick=()=>render(i);
+  tabsEl.appendChild(b);
+});
+render(0);
+</script>
+</body>
+</html>
